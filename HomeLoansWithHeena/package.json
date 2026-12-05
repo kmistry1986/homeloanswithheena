@@ -18,7 +18,7 @@
   },
   "overrides": {
     "motion-dom": "12.23.12",
-    "motion-utils": "12.23.12"
+    "motion-utils": "12.23.6"
   },
   "devDependencies": {
     "@eslint/js": "^9.30.1",
