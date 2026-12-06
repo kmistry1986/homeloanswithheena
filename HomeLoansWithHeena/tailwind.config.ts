@@ -20,10 +20,18 @@ export default {
         mint: '#E8F5F1',
         peach: '#FFE8DC',
         lavender: '#EDE9FE',
+        // Keystone design system
+        keystone: {
+          DEFAULT: '#4F46E5', // indigo-600, primary accent
+          dark: '#4338CA',    // indigo-700, hover
+          soft: '#EEF2FF',    // indigo-50, active nav / tints
+          ring: '#C7D2FE',    // indigo-200, borders on tinted
+        },
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
         serif: ['Playfair Display', 'Georgia', 'serif'],
+        display: ['"Space Grotesk"', 'Inter', 'system-ui', 'sans-serif'],
       },
     },
   },
