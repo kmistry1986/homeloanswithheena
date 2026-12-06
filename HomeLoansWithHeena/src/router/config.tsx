@@ -3,6 +3,7 @@ import { lazy } from "react";
 import NotFound from "../pages/NotFound";
 import Home from "../pages/home/page";
 import CRM from "../pages/crm/page";
+import CRMNew from "../pages/crm-new/page";
 import Closed from "../pages/closed/page";
 import Templates from "../pages/templates/page";
 import Login from "../pages/login/page";
@@ -24,6 +25,10 @@ const routes: RouteObject[] = [
   {
     path: "/crm",
     element: <CRM />,
+  },
+  {
+    path: "/crm-new",
+    element: <CRMNew />,
   },
   {
     path: "/closed",

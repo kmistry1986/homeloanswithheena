@@ -7,7 +7,7 @@ export interface ClientRecord extends Client {
   loan_amount?: string;
   loan_type?: string;
   lead_source?: string;
-  lender?: string;
+  lender_name?: string;
   follow_up_date?: string;
   notes?: string;
   discovery?: {
@@ -130,7 +130,7 @@ export default function ClientDrawer({
                 <SectionTitle>LOAN</SectionTitle>
                 <Row k="Purchase Price" v={form.purchase_price} />
                 <Row k="Loan Amount" v={form.loan_amount} />
-                <Row k="Lender" v={form.lender} />
+                <Row k="Lender" v={form.lender_name} />
                 <Row k="Loan Type" v={form.loan_type} />
                 <Row k="Broker" v={form.broker} />
                 <Row k="Lead Source" v={form.lead_source} />
@@ -162,7 +162,7 @@ export default function ClientDrawer({
                 <div><label className={LABEL}>Loan Amount</label><input className={INPUT} value={form.loan_amount ?? ''} onChange={(e) => set('loan_amount', e.target.value)} /></div>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <div><label className={LABEL}>Lender</label><input className={INPUT} value={form.lender ?? ''} onChange={(e) => set('lender', e.target.value)} /></div>
+                <div><label className={LABEL}>Lender</label><input className={INPUT} value={form.lender_name ?? ''} onChange={(e) => set('lender_name', e.target.value)} /></div>
                 <div><label className={LABEL}>Loan Type</label><input className={INPUT} value={form.loan_type ?? ''} onChange={(e) => set('loan_type', e.target.value)} /></div>
               </div>
               <div className="grid grid-cols-2 gap-3">

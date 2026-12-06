@@ -1,41 +1,58 @@
 // Keystone pipeline-stage design tokens.
-// Maps a client's `client_state` value to its short label and Tailwind color classes
-// so stage pills look consistent across the CRM, board, drawer and status pages.
+// Maps a client's `client_state` value (from the configurable `client_states`
+// table) to a short label and Tailwind color classes, so stage pills look
+// consistent across the CRM, drawer and status pages.
 //
-// NOTE: stage values come from the user's data (and are configurable in Admin),
-// so `stageMeta` always falls back gracefully for an unknown value.
+// Stage values are user-configurable, so `stageMeta` always falls back
+// gracefully for a value not listed here.
 
 export interface StageMeta {
-  /** Compact label for pills and columns */
-  short: string;
-  /** Tailwind bg class for the pill / tinted avatar */
-  bg: string;
-  /** Tailwind text class */
-  text: string;
-  /** Tailwind bg class for the status dot */
-  dot: string;
+  short: string;   // compact label for pills
+  bg: string;      // Tailwind bg class for pill / tinted avatar
+  text: string;    // Tailwind text class
+  dot: string;     // Tailwind bg class for the status dot
 }
 
+const ZINC: Omit<StageMeta, 'short'> = { bg: 'bg-zinc-100', text: 'text-zinc-600', dot: 'bg-zinc-400' };
+const BLUE: Omit<StageMeta, 'short'> = { bg: 'bg-blue-50', text: 'text-blue-700', dot: 'bg-blue-500' };
+const VIOLET: Omit<StageMeta, 'short'> = { bg: 'bg-violet-50', text: 'text-violet-700', dot: 'bg-violet-500' };
+const AMBER: Omit<StageMeta, 'short'> = { bg: 'bg-amber-50', text: 'text-amber-700', dot: 'bg-amber-500' };
+const EMERALD: Omit<StageMeta, 'short'> = { bg: 'bg-emerald-50', text: 'text-emerald-700', dot: 'bg-emerald-500' };
+
 export const STAGES: Record<string, StageMeta> = {
-  'Lead Received; Not Yet Contacted': { short: 'New Lead', bg: 'bg-zinc-100', text: 'text-zinc-600', dot: 'bg-zinc-400' },
-  'Contacted; Awaiting Response': { short: 'Contacted', bg: 'bg-blue-50', text: 'text-blue-700', dot: 'bg-blue-500' },
-  'Pre-Approved': { short: 'Pre-Approved', bg: 'bg-violet-50', text: 'text-violet-700', dot: 'bg-violet-500' },
-  'Submitted to Underwriting': { short: 'Underwriting', bg: 'bg-amber-50', text: 'text-amber-700', dot: 'bg-amber-500' },
-  'Clear to Close': { short: 'Clear to Close', bg: 'bg-emerald-50', text: 'text-emerald-700', dot: 'bg-emerald-500' },
-  'Closed': { short: 'Closed', bg: 'bg-emerald-50', text: 'text-emerald-700', dot: 'bg-emerald-500' },
-  'On Hold': { short: 'On Hold', bg: 'bg-amber-50', text: 'text-amber-700', dot: 'bg-amber-500' },
-  'Dead': { short: 'Dead', bg: 'bg-zinc-100', text: 'text-zinc-500', dot: 'bg-zinc-400' },
+  'Lead Received; Not Yet Contacted': { short: 'New Lead', ...ZINC },
+  'Lead Received; Contacted; No Response': { short: 'Contacted', ...BLUE },
+  'Application Sent, Awaiting Completion': { short: 'App Sent', ...BLUE },
+  'Application Completed; Pre-Approval/VAL in Process': { short: 'PA in Process', ...VIOLET },
+  'App Completed; PA/VAL in Process': { short: 'PA in Process', ...VIOLET },
+  'Pre-Approved/VAL Complete; House Shopping': { short: 'Pre-Approved', ...VIOLET },
+  'Offer Accepted; Loan In Process': { short: 'In Process', ...AMBER },
+  'Submitted to Underwriting': { short: 'Underwriting', ...AMBER },
+  'Resubmitted to Underwriting': { short: 'Underwriting', ...AMBER },
+  'Closed': { short: 'Closed', ...EMERALD },
+  'On Hold; Will Contact at Later Date': { short: 'On Hold', ...AMBER },
+  'Not Interested; Dead Deal': { short: 'Dead', ...ZINC },
 };
+
+/** The ordered list of known stages, for dropdown fallback when the DB has none. */
+export const STAGE_ORDER: string[] = Object.keys(STAGES);
+
+/** The `client_state` values that keep a client OUT of the active-pipeline view. */
+export const TERMINAL_STATES = [
+  'Closed',
+  'Not Interested; Dead Deal',
+  'On Hold; Will Contact at Later Date',
+];
 
 const FALLBACK: StageMeta = STAGES['Lead Received; Not Yet Contacted'];
 
-/** The ordered list of pipeline stages, for dropdowns and board columns. */
-export const STAGE_ORDER: string[] = Object.keys(STAGES);
-
-/** Returns the color/label metadata for a stage, falling back for unknown values. */
+/** Returns color/label metadata for a stage, falling back for unknown values. */
 export function stageMeta(stage: string | null | undefined): StageMeta {
   if (!stage) return FALLBACK;
-  return STAGES[stage] ?? { short: stage, bg: 'bg-zinc-100', text: 'text-zinc-600', dot: 'bg-zinc-400' };
+  if (STAGES[stage]) return STAGES[stage];
+  // Unknown stage: derive a short label from the first clause, keep neutral colors.
+  const short = stage.split(/[;,]/)[0].trim().slice(0, 18);
+  return { short, ...ZINC };
 }
 
 /** Broker chip colors (NS primary, TM secondary). */
@@ -49,5 +66,5 @@ export function brokerClasses(broker: string | null | undefined): { bg: string; 
 export function initials(name: string | null | undefined): string {
   if (!name) return '?';
   const parts = name.trim().split(/\s+/);
-  return (parts[0]?.[0] ?? '') + (parts.length > 1 ? parts[parts.length - 1][0] : '');
+  return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
 }
